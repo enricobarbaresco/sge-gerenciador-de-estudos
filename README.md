@@ -43,14 +43,26 @@ O **SGE** é uma aplicação Full Stack desenvolvida para ajudar estudantes a or
 O progresso é gerado dinamicamente pelas fórmulas a seguir, sem gravar valores estáticos na tabela:
 
 ### Progresso da Disciplina $P(D)$
+
 Seja $T_{total}$ o total de temas de uma disciplina e $T_{concluidos}$ a quantidade de temas finalizados:
 
-$$P(D) = \begin{cases} 0\%, & \text{se } T_{total} = 0 \\ \left(\frac{T_{concluidos}}{T_{total}}\right) \times 100, & \text{se } T_{total} > 0 \end{cases}$$
+$$
+P(D) = \begin{cases} 
+0\%, & \text{se } T_{total} = 0 \\ 
+\left( \frac{T_{concluidos}}{T_{total}} \right) \times 100, & \text{se } T_{total} > 0 
+\end{cases}
+$$
 
 ### Progresso do Curso $P(C)$
+
 Dada a média aritmética do progresso das $N$ disciplinas vinculadas a um curso:
 
-$$P(C) = \begin{cases} 0\%, & \text{se } N = 0 \\ \frac{\sum_{i=1}^{N} P(D_i)}{N}, & \text{se } N > 0 \end{cases}$$
+$$
+P(C) = \begin{cases} 
+0\%, & \text{se } N = 0 \\ 
+\frac{\sum_{i=1}^{N} P(D_i)}{N}, & \text{se } N > 0 
+\end{cases}
+$$
 
 ### Status Derivados
 - **Não Iniciado:** $P = 0\%$
