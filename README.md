@@ -1,1 +1,140 @@
-# sge-gerenciador-de-estudos
+# SGE — Sistema de Gerenciamento de Estudos
+
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com/)
+[![Next.js](https://img.shields.io/badge/Frontend-Next.js_18+-000000?style=flat-square&logo=next.js)](https://nextjs.org/)
+[![MySQL](https://img.shields.io/badge/Database-MySQL_8.0-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
+[![Python](https://img.shields.io/badge/Language-Python_3.11+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+
+O **SGE** é uma aplicação Full Stack desenvolvida para ajudar estudantes a organizarem sua rotina acadêmica. O sistema oferece uma visão clara e hierárquica do progresso em cursos, disciplinas, tópicos de estudo, prazos de trabalhos e avaliações, além de contar com um organizador semanal independente.
+
+---
+
+## Funcionalidades Principais
+
+- **Estruturação Hierárquica:** Organização clara em `Perfil ➔ Cursos ➔ Disciplinas ➔ Temas / Trabalhos / Provas`.
+- **Cálculo Automático de Progresso:** As métricas de conclusão de disciplinas e cursos são recalculadas dinamicamente sem necessidade de inserção manual.
+- **Painel de Prazos:** Acompanhamento ordenado de entrega de trabalhos e datas de provas.
+- **Planner Semanal Independente:** Grade de planejamento diário (Segunda a Domingo) para tarefas e compromissos do dia a dia.
+- **Integridade de Dados:** Regras rígidas no banco de dados com exclusão em cascata (`ON DELETE CASCADE`) e validação via triggers.
+
+---
+
+## Tecnologias Utilizadas
+
+### Backend
+- **Python 3.11+** com **FastAPI**
+- **SQLAlchemy 2.0** (ORM) e **Pydantic** (validação de dados)
+- **Alembic** (gerenciamento de migrações de banco)
+
+### Frontend
+- **React 18+** / **Next.js** (App Router e TypeScript)
+- **Tailwind CSS** (estilização) + **Shadcn UI** (componentes de interface)
+- **Lucide Icons** (ícones)
+
+### Banco de Dados
+- **MySQL 8.0+** (utilizando a engine InnoDB)
+- **HeidiSQL** (cliente recomendado para administração local)
+
+---
+
+## Regras de Métricas e Progresso
+
+O progresso é gerado dinamicamente pelas fórmulas a seguir, sem gravar valores estáticos na tabela:
+
+### Progresso da Disciplina $P(D)$
+Seja $T_{total}$ o total de temas de uma disciplina e $T_{concluidos}$ a quantidade de temas finalizados:
+
+$$P(D) = \begin{cases} 0\%, & \text{se } T_{total} = 0 \\ \left(\frac{T_{concluidos}}{T_{total}}\right) \times 100, & \text{se } T_{total} > 0 \end{cases}$$
+
+### Progresso do Curso $P(C)$
+Dada a média aritmética do progresso das $N$ disciplinas vinculadas a um curso:
+
+$$P(C) = \begin{cases} 0\%, & \text{se } N = 0 \\ \frac{\sum_{i=1}^{N} P(D_i)}{N}, & \text{se } N > 0 \end{cases}$$
+
+### Status Derivados
+- **Não Iniciado:** $P = 0\%$
+- **Em Andamento:** $0\% < P < 100\%$
+- **Concluído:** $P = 100\%$
+
+---
+
+## Estrutura do Repositório
+
+```text
+.
+├── backend/              # API FastAPI, modelos SQLAlchemy e rotas
+│   ├── app/
+│   ├── alembic/
+│   └── requirements.txt
+├── frontend/             # Aplicação Next.js, páginas e componentes
+│   ├── src/
+│   └── package.json
+├── database/             # Scripts SQL de DDL, views, triggers e dados de teste
+│   ├── 01_sge_schema.sql
+│   └── 02_sge_seed_e_testes.sql
+└── README.md
+```
+
+---
+
+## Como Executar o Projeto Localmente
+
+### Pré-requisitos
+- **Python 3.11+**
+- **Node.js 18+**
+- **MySQL 8.0+** instalado e rodando
+
+### 1. Banco de Dados
+1. Abra o seu cliente MySQL (ex: HeidiSQL ou MySQL Workbench).
+2. Execute o script em `database/01_sge_schema.sql` para criar a base `sge_db` e suas tabelas/views.
+3. *(Opcional)* Execute `database/02_sge_seed_e_testes.sql` para popular a base com dados de teste.
+
+### 2. Backend (FastAPI)
+```bash
+# Entre na pasta do backend
+cd backend
+
+# Crie e ative um ambiente virtual
+python -m venv venv
+# No Linux/macOS:
+source venv/bin/activate
+# No Windows:
+venv\Scripts\activate
+
+# Instale as dependências
+pip install -r requirements.txt
+
+# Inicie o servidor da API
+uvicorn app.main:app --reload
+```
+A documentação interativa da API estará disponível em: `http://localhost:8000/docs`
+
+### 3. Frontend (Next.js)
+```bash
+# Entre na pasta do frontend
+cd frontend
+
+# Instale as dependências
+npm install
+
+# Inicie o servidor de desenvolvimento
+npm run dev
+```
+Acesse a aplicação no navegador em: `http://localhost:3000`
+
+---
+
+## Roadmap e Próximos Passos
+
+- [x] Modelagem física do banco de dados e views de progresso (Fase 1)
+- [ ] Construção dos endpoints REST em FastAPI (Fase 2)
+- [ ] Interface visual com Next.js e Tailwind CSS (Fase 3)
+- [ ] Testes de integração e validação de regras de negócio (Fase 4)
+- [ ] Autenticação de usuários e login (Roadmap pós-MVP)
+
+---
+
+## Licença
+
+Este projeto está sob a licença [MIT](./LICENSE). Sinta-se à vontade para usar e adaptar.
