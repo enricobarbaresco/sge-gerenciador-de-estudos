@@ -85,6 +85,13 @@ $$
 ├── database/             # Scripts SQL de DDL, views, triggers e dados de teste
 │   ├── 01_sge_schema.sql
 │   └── 02_sge_seed_e_testes.sql
+├── prototipacao_figma/   # Design System, Tokens W3C, Layouts e Protótipo Interativo
+│   ├── design_tokens.json
+│   ├── figma_component_tree.md
+│   ├── ui_ux_specification.md
+│   ├── figma_tokens_sync.py
+│   ├── figma_import_guide.md
+│   └── prototype_viewer.html
 └── README.md
 ```
 
@@ -140,6 +147,7 @@ Acesse a aplicação no navegador em: `http://localhost:3000`
 ## Roadmap e Próximos Passos
 
 - [x] Modelagem física do banco de dados e views de progresso (Fase 1)
+- [x] Prototipação UI/UX e Design System no Figma (Design Tokens W3C, Wireframes e Componentes)
 - [ ] Construção dos endpoints REST em FastAPI (Fase 2)
 - [ ] Interface visual com Next.js e Tailwind CSS (Fase 3)
 - [ ] Testes de integração e validação de regras de negócio (Fase 4)

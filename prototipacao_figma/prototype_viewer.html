@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SGE — Protótipo Interativo de Alta Fidelidade (Figma Specification)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'slate-900': '#0F172A',
+            'slate-800': '#1E293B',
+            'slate-700': '#334155',
+            'indigo-500': '#6366F1',
+            'indigo-600': '#4F46E5',
+            'emerald-500': '#10B981',
+            'amber-500': '#F59E0B',
+            'rose-500': '#F43F5E',
+            'blue-500': '#3882F6',
+          },
+          borderRadius: {
+            'xl': '12px',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0F172A;
+      color: #F8FAFC;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.5s ease-in-out;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex bg-slate-900 text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- SIDEBAR LATERAL FIXA (260px) -->
+  <aside class="w-64 border-r border-slate-700 bg-slate-900 flex flex-col justify-between p-5 min-h-screen">
+    <div class="space-y-6">
+      <!-- LOGO SGE -->
+      <div class="flex items-center gap-3 px-2">
+        <div class="w-9 h-9 rounded-xl bg-indigo-500 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">
+          SGE
+        </div>
+        <div>
+          <h1 class="font-bold text-sm tracking-wide text-white">SGE</h1>
+          <p class="text-[11px] text-slate-400">Gerenciador de Estudos</p>
+        </div>
+      </div>
+
+      <!-- NAVEGAÇÃO PRINCIPAL -->
+      <nav class="space-y-1">
+        <a href="#dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-800 text-indigo-400 font-medium text-sm border border-slate-700/60 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+          Dashboard
+        </a>
+        <a href="#cursos" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 text-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+          Meus Cursos
+        </a>
+        <a href="#planner" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 text-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+          Planner Semanal
+        </a>
+        <a href="#prazos" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 text-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          Prazos Críticos
+          <span class="ml-auto bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px] font-semibold px-2 py-0.5 rounded-full">2</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- PERFIL COMPACTO NO RODAPÉ -->
+    <div class="pt-4 border-t border-slate-700/60">
+      <div class="flex items-center gap-3 p-2 rounded-xl bg-slate-800/60 border border-slate-700/50">
+        <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-semibold text-slate-200">
+          EB
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-medium text-white truncate">Enrico Rodrigues</p>
+          <p class="text-[10px] text-slate-400 truncate">Estudante ADS</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL (TOPBAR + CANVAS) -->
+  <main class="flex-1 flex flex-col min-w-0">
+    <!-- TOPBAR -->
+    <header class="h-16 border-b border-slate-700 flex items-center justify-between px-8 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span>SGE</span>
+        <span>/</span>
+        <span class="text-slate-200 font-medium">Dashboard Consolidado</span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="abrirModalExclusao()" class="px-3 py-1.5 text-xs font-medium rounded-xl border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 transition">
+          Simular Modal RN01 / RN02
+        </button>
+        <button class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white shadow-sm shadow-indigo-500/20 transition flex items-center gap-1.5">
+          <span>+</span> Novo Registro
+        </button>
+      </div>
+    </header>
+
+    <!-- ÁREA DE ROLAGEM -->
+    <div class="p-8 space-y-8 max-w-7xl mx-auto w-full">
+
+      <!-- CABEÇALHO BOAS-VINDAS -->
+      <div>
+        <h2 class="text-2xl font-bold text-white tracking-tight">Olá, Enrico 👋</h2>
+        <p class="text-sm text-slate-400 mt-1">Aqui está a visão consolidada do seu progresso acadêmico e prazos ativos.</p>
+      </div>
+
+      <!-- GRADE DE 4 CARDS MÉTRICOS (RF10 / UC16) -->
+      <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1 -->
+        <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Cursos Ativos</span>
+            <div class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-xs">📚</div>
+          </div>
+          <div class="text-2xl font-bold text-white font-mono-num">1 Curso</div>
+          <div class="text-xs text-slate-400 flex items-center gap-1">
+            <span class="text-indigo-400">3 Disciplinas</span> vinculadas
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Progresso Global</span>
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xs">📈</div>
+          </div>
+          <div class="text-2xl font-bold text-white font-mono-num">44.44%</div>
+          <div class="text-xs text-slate-400">Média ponderada do curso P(C)</div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Trabalhos Pendentes</span>
+            <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-xs">📝</div>
+          </div>
+          <div class="text-2xl font-bold text-white font-mono-num">1 Entrega</div>
+          <div class="text-xs text-amber-400 font-medium">Prazo em 5 dias</div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-slate-800 border border-slate-700 p-5 rounded-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Próximas Provas</span>
+            <div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center text-xs">⏰</div>
+          </div>
+          <div class="text-2xl font-bold text-white font-mono-num">2 Avaliações</div>
+          <div class="text-xs text-rose-400 font-medium">Mais próxima em 3 dias</div>
+        </div>
+      </section>
+
+      <!-- VISÃO DIVIDIDA EM 2 COLUNAS: CURSOS + PAINEL DE PRAZOS -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- COLUNA 1 & 2: CURSOS E DISCIPLINAS (66%) -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold text-white">Contextos de Aprendizagem (Cursos)</h3>
+            <span class="text-xs text-slate-400">vw_progresso_curso</span>
+          </div>
+
+          <!-- CARD DE CURSO EXPANDIDO -->
+          <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 space-y-5">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider">FATEC Sorocaba • 2025 - 2027</span>
+                <h4 class="text-lg font-bold text-white mt-0.5">Análise e Desenvolvimento de Sistemas</h4>
+              </div>
+              <!-- BADGE DINÂMICO STATUS (RN15) -->
+              <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                Em Andamento
+              </span>
+            </div>
+
+            <!-- PROCESSO CIRCULAR + MÉTRICA -->
+            <div class="flex items-center gap-6 p-4 rounded-xl bg-slate-900/60 border border-slate-700/50">
+              <!-- SVG CIRCULAR PROGRESS RING -->
+              <div class="relative w-16 h-16 flex items-center justify-center">
+                <svg class="w-16 h-16" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="26" stroke="#334155" stroke-width="5" fill="none"/>
+                  <circle class="progress-ring-circle" cx="32" cy="32" r="26" stroke="#6366F1" stroke-width="5" fill="none"
+                          stroke-dasharray="163.36" stroke-dashoffset="90.8"/>
+                </svg>
+                <span class="absolute font-mono-num text-xs font-bold text-white">44%</span>
+              </div>
+              <div class="space-y-1">
+                <p class="text-xs font-medium text-slate-200">Média de Progresso Geral das Matérias</p>
+                <p class="text-[11px] text-slate-400">Cálculo dinâmico baseado em 3 disciplinas vinculadas.</p>
+              </div>
+            </div>
+
+            <!-- LISTAGEM DE DISCIPLINAS DENTRO DO CURSO -->
+            <div class="space-y-3 pt-2">
+              <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Disciplinas do Curso</p>
+
+              <!-- Disciplina 1: Banco de Dados -->
+              <div class="p-3.5 rounded-xl bg-slate-900/40 border border-slate-700/40 hover:border-slate-600 transition space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-white">Banco de Dados <span class="text-slate-400 font-normal">(Prof. A)</span></span>
+                  <span class="text-amber-400 font-mono-num font-semibold">33.33% • Em Andamento</span>
+                </div>
+                <!-- Barra de progresso linear -->
+                <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-indigo-500 rounded-full" style="width: 33.33%"></div>
+                </div>
+              </div>
+
+              <!-- Disciplina 2: Lógica de Programação -->
+              <div class="p-3.5 rounded-xl bg-slate-900/40 border border-slate-700/40 hover:border-slate-600 transition space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-white">Lógica de Programação</span>
+                  <span class="text-emerald-400 font-mono-num font-semibold">100.00% • Concluído</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: 100%"></div>
+                </div>
+              </div>
+
+              <!-- Disciplina 3: Engenharia de Software (RN14: 0 temas = 0%) -->
+              <div class="p-3.5 rounded-xl bg-slate-900/40 border border-slate-700/40 hover:border-slate-600 transition space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-white">Engenharia de Software</span>
+                  <span class="text-slate-400 font-mono-num">0.00% • Não Iniciado (RN14)</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                  <div class="h-full bg-slate-600 rounded-full" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA 3: PAINEL DE PRAZOS CRÍTICOS (33%) -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold text-white">Painel de Prazos (RF08)</h3>
+            <span class="text-xs text-rose-400 font-medium">Ordem Cronológica</span>
+          </div>
+
+          <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 space-y-4">
+            
+            <!-- Item 1: Prova em 3 dias -->
+            <div class="p-3.5 rounded-xl bg-slate-900/60 border-l-4 border-l-rose-500 border border-slate-700/50 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-rose-400 uppercase tracking-wider bg-rose-500/10 px-2 py-0.5 rounded">Em 3 dias</span>
+                <span class="text-[11px] text-slate-400">Avaliação</span>
+              </div>
+              <h5 class="text-xs font-semibold text-white">Prova surpresa de Lógica</h5>
+              <p class="text-[11px] text-slate-400">Disciplina: Lógica de Programação</p>
+              <div class="flex items-center gap-1.5 pt-1">
+                <span class="text-[10px] text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 rounded-full">RN05: Sem Temas</span>
+              </div>
+            </div>
+
+            <!-- Item 2: Trabalho em 5 dias -->
+            <div class="p-3.5 rounded-xl bg-slate-900/60 border-l-4 border-l-amber-500 border border-slate-700/50 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider bg-amber-500/10 px-2 py-0.5 rounded">Em 5 dias • 23:59</span>
+                <span class="text-[11px] text-slate-400">Trabalho</span>
+              </div>
+              <h5 class="text-xs font-semibold text-white">Projeto de banco da ONG</h5>
+              <p class="text-[11px] text-slate-400">Disciplina: Banco de Dados</p>
+              <div class="flex items-center gap-1.5 pt-1 flex-wrap">
+                <span class="text-[10px] text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 rounded-full">MER</span>
+                <span class="text-[10px] text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 rounded-full">Normalização</span>
+              </div>
+            </div>
+
+            <!-- Item 3: P1 em 10 dias -->
+            <div class="p-3.5 rounded-xl bg-slate-900/60 border-l-4 border-l-indigo-500 border border-slate-700/50 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider bg-indigo-500/10 px-2 py-0.5 rounded">Em 10 dias • 08:00</span>
+                <span class="text-[11px] text-slate-400">Avaliação</span>
+              </div>
+              <h5 class="text-xs font-semibold text-white">P1 de Banco de Dados</h5>
+              <p class="text-[11px] text-slate-400">Disciplina: Banco de Dados</p>
+              <div class="flex items-center gap-1.5 pt-1">
+                <span class="text-[10px] text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 rounded-full">Normalização</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+      <!-- SEÇÃO PLANNER SEMANAL (RF07) -->
+      <section class="space-y-4 pt-4" id="planner">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-semibold text-white">Organização Semanal (RF07)</h3>
+            <p class="text-xs text-slate-400">Grade independente ordenada de Segunda a Domingo.</p>
+          </div>
+          <button class="px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 transition">
+            + Adicionar Item
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+          <!-- Segunda -->
+          <div class="bg-slate-800 border border-slate-700 p-3.5 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-700/60 pb-2">
+              <span class="text-xs font-bold text-indigo-400">Segunda</span>
+              <span class="text-[10px] bg-slate-700 px-1.5 py-0.2 rounded text-slate-300">1</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900/60 border border-slate-700/50 space-y-1">
+              <span class="text-[10px] font-mono-num text-indigo-300 font-semibold">20:00:00</span>
+              <p class="text-xs font-medium text-white">Treino de lógica</p>
+            </div>
+          </div>
+
+          <!-- Terça -->
+          <div class="bg-slate-800 border border-slate-700 p-3.5 rounded-xl space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-700/60 pb-2">
+              <span class="text-xs font-bold text-slate-300">Terça</span>
+              <span class="text-[10px] bg-slate-700 px-1.5 py-0.2 rounded text-slate-300">1</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900/60 border border-slate-700/50 space-y-1">
+              <span class="text-[10px] font-mono-num text-amber-300 font-semibold">19:00:00</span>
+              <p class="text-xs font-medium text-white">Revisar normalização</p>
+            </div>
+          </div>
+
+          <!-- Quarta a Domingo (Vazios) -->
+          <div class="bg-slate-800/40 border border-slate-800 p-3.5 rounded-xl space-y-2 text-center text-slate-500 text-xs">
+            <span class="font-bold text-slate-400 block border-b border-slate-800 pb-2">Quarta</span>
+            <span class="text-[11px] py-4 block">Livre</span>
+          </div>
+          <div class="bg-slate-800/40 border border-slate-800 p-3.5 rounded-xl space-y-2 text-center text-slate-500 text-xs">
+            <span class="font-bold text-slate-400 block border-b border-slate-800 pb-2">Quinta</span>
+            <span class="text-[11px] py-4 block">Livre</span>
+          </div>
+          <div class="bg-slate-800/40 border border-slate-800 p-3.5 rounded-xl space-y-2 text-center text-slate-500 text-xs">
+            <span class="font-bold text-slate-400 block border-b border-slate-800 pb-2">Sexta</span>
+            <span class="text-[11px] py-4 block">Livre</span>
+          </div>
+          <div class="bg-slate-800/40 border border-slate-800 p-3.5 rounded-xl space-y-2 text-center text-slate-500 text-xs">
+            <span class="font-bold text-slate-400 block border-b border-slate-800 pb-2">Sábado</span>
+            <span class="text-[11px] py-4 block">Livre</span>
+          </div>
+          <div class="bg-slate-800/40 border border-slate-800 p-3.5 rounded-xl space-y-2 text-center text-slate-500 text-xs">
+            <span class="font-bold text-slate-400 block border-b border-slate-800 pb-2">Domingo</span>
+            <span class="text-[11px] py-4 block">Livre</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL DE EXCLUSÃO EM CASCATA COM AVISO DE CONSEQUÊNCIAS (RN01 / RN02 / RN03) -->
+  <div id="modal-exclusao" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 w-full max-w-md rounded-xl p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center gap-3 text-rose-500">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-xl">⚠️</div>
+        <div>
+          <h4 class="text-base font-bold text-white">Confirmar Exclusão de Curso?</h4>
+          <p class="text-xs text-slate-400">Regra de Negócio RN01 & RN02</p>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-900 border border-rose-500/30 space-y-2">
+        <span class="text-xs font-semibold text-rose-400 uppercase tracking-wider block">Aviso de Consequências (RN02):</span>
+        <p class="text-xs text-slate-300">A remoção de <strong>"Análise e Desenv. de Sistemas"</strong> excluirá permanentemente em cascata:</p>
+        <ul class="text-xs text-slate-400 space-y-1 list-disc list-inside">
+          <li><strong>3</strong> Disciplinas ativas</li>
+          <li><strong>5</strong> Temas programáticos</li>
+          <li><strong>1</strong> Trabalho avaliativo</li>
+          <li><strong>1</strong> Prova agendada</li>
+        </ul>
+      </div>
+
+      <p class="text-[11px] text-slate-400 leading-relaxed">
+        Esta ação é irreversível conforme a integridade relacional do sistema (<code class="text-slate-300">ON DELETE CASCADE</code>).
+      </p>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button onclick="fecharModalExclusao()" class="px-4 py-2 text-xs font-medium rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-700/50 transition">
+          Cancelar
+        </button>
+        <button onclick="alert('Exclusão simulada com sucesso!'); fecharModalExclusao();" class="px-4 py-2 text-xs font-semibold rounded-xl bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/20 transition">
+          Sim, Excluir em Cascata
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function abrirModalExclusao() {
+      document.getElementById('modal-exclusao').classList.remove('hidden');
+    }
+    function fecharModalExclusao() {
+      document.getElementById('modal-exclusao').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
+

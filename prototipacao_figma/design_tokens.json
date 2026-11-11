@@ -1,0 +1,442 @@
+{
+  "$schema": "https://tokens.studio/schemas/v2/tokens.json",
+  "name": "SGE Design System Tokens",
+  "version": "1.0.0",
+  "description": "Tokens de Design oficiais do Sistema de Gerenciamento de Estudos (SGE) - Estilo Minimalismo Funcional (Linear, Notion e Raycast)",
+  "color": {
+    "canvas": {
+      "dark": {
+        "$value": "#0F172A",
+        "$type": "color",
+        "$description": "Fundo Principal (Canvas) Dark Slate / Tailwind slate-900"
+      },
+      "light": {
+        "$value": "#F8FAFC",
+        "$type": "color",
+        "$description": "Fundo Principal (Canvas) Off-White Neve / Tailwind slate-50"
+      }
+    },
+    "surface": {
+      "elevated": {
+        "dark": {
+          "$value": "#1E293B",
+          "$type": "color",
+          "$description": "Cards, modais e containers elevados / Tailwind slate-800"
+        },
+        "light": {
+          "$value": "#FFFFFF",
+          "$type": "color",
+          "$description": "Cards e modais elevados no tema claro / Branco Puro"
+        }
+      },
+      "subtle": {
+        "dark": {
+          "$value": "#334155",
+          "$type": "color",
+          "$description": "Superfícies secundárias, inputs e hover states / Tailwind slate-700"
+        },
+        "light": {
+          "$value": "#F1F5F9",
+          "$type": "color",
+          "$description": "Superfícies secundárias no tema claro / Tailwind slate-100"
+        }
+      }
+    },
+    "border": {
+      "subtle": {
+        "dark": {
+          "$value": "#334155",
+          "$type": "color",
+          "$description": "Bordas finas e divisores sutis / Tailwind slate-700"
+        },
+        "light": {
+          "$value": "#E2E8F0",
+          "$type": "color",
+          "$description": "Bordas finas e divisores no tema claro / Tailwind slate-200"
+        }
+      },
+      "focused": {
+        "dark": {
+          "$value": "#6366F1",
+          "$type": "color",
+          "$description": "Borda de foco ativo em inputs e seleções / Roxo Índigo"
+        },
+        "light": {
+          "$value": "#4F46E5",
+          "$type": "color",
+          "$description": "Borda de foco ativo no tema claro / Roxo Índigo Profundo"
+        }
+      }
+    },
+    "action": {
+      "primary": {
+        "dark": {
+          "$value": "#6366F1",
+          "$type": "color",
+          "$description": "Cor primária de ação (CTA, botões principais, foco) / Tailwind indigo-500"
+        },
+        "light": {
+          "$value": "#4F46E5",
+          "$type": "color",
+          "$description": "Cor primária de ação no tema claro / Tailwind indigo-600"
+        }
+      },
+      "primaryHover": {
+        "dark": {
+          "$value": "#4F46E5",
+          "$type": "color",
+          "$description": "Estado de hover da ação primária / Tailwind indigo-600"
+        },
+        "light": {
+          "$value": "#4338CA",
+          "$type": "color",
+          "$description": "Estado de hover da ação primária tema claro / Tailwind indigo-700"
+        }
+      }
+    },
+    "semantic": {
+      "success": {
+        "base": {
+          "$value": "#10B981",
+          "$type": "color",
+          "$description": "Concluído / Sucesso / Tailwind emerald-500"
+        },
+        "muted": {
+          "$value": "rgba(16, 185, 129, 0.12)",
+          "$type": "color",
+          "$description": "Fundo sutil de badge Concluído"
+        },
+        "border": {
+          "$value": "rgba(16, 185, 129, 0.3)",
+          "$type": "color",
+          "$description": "Borda sutil de badge Concluído"
+        }
+      },
+      "warning": {
+        "base": {
+          "$value": "#F59E0B",
+          "$type": "color",
+          "$description": "Em Andamento / Pendente / Tailwind amber-500"
+        },
+        "muted": {
+          "$value": "rgba(245, 158, 11, 0.12)",
+          "$type": "color",
+          "$description": "Fundo sutil de badge Em Andamento"
+        },
+        "border": {
+          "$value": "rgba(245, 158, 11, 0.3)",
+          "$type": "color",
+          "$description": "Borda sutil de badge Em Andamento"
+        }
+      },
+      "danger": {
+        "base": {
+          "$value": "#F43F5E",
+          "$type": "color",
+          "$description": "Provas e Prazos Críticos / Exclusão / Tailwind rose-500"
+        },
+        "muted": {
+          "$value": "rgba(244, 63, 94, 0.12)",
+          "$type": "color",
+          "$description": "Fundo sutil de badge Prazo Crítico e alertas"
+        },
+        "border": {
+          "$value": "rgba(244, 63, 94, 0.3)",
+          "$type": "color",
+          "$description": "Borda sutil de badge Prazo Crítico e modal de exclusão"
+        }
+      },
+      "info": {
+        "base": {
+          "$value": "#3882F6",
+          "$type": "color",
+          "$description": "Tópicos, Temas e Informações Gerais / Tailwind blue-500"
+        },
+        "muted": {
+          "$value": "rgba(56, 130, 246, 0.12)",
+          "$type": "color",
+          "$description": "Fundo sutil de tags informativas"
+        },
+        "border": {
+          "$value": "rgba(56, 130, 246, 0.3)",
+          "$type": "color",
+          "$description": "Borda sutil de tags informativas"
+        }
+      },
+      "neutral": {
+        "base": {
+          "$value": "#94A3B8",
+          "$type": "color",
+          "$description": "Não Iniciado / Inativo / Tailwind slate-400"
+        },
+        "muted": {
+          "$value": "rgba(148, 163, 184, 0.12)",
+          "$type": "color",
+          "$description": "Fundo sutil de badge Não Iniciado"
+        },
+        "border": {
+          "$value": "rgba(148, 163, 184, 0.25)",
+          "$type": "color",
+          "$description": "Borda de badge Não Iniciado"
+        }
+      }
+    },
+    "text": {
+      "primary": {
+        "dark": {
+          "$value": "#F8FAFC",
+          "$type": "color",
+          "$description": "Texto primário de alto contraste (slate-50)"
+        },
+        "light": {
+          "$value": "#0F172A",
+          "$type": "color",
+          "$description": "Texto primário modo claro (slate-900)"
+        }
+      },
+      "secondary": {
+        "dark": {
+          "$value": "#CBD5E1",
+          "$type": "color",
+          "$description": "Texto secundário (slate-300)"
+        },
+        "light": {
+          "$value": "#334155",
+          "$type": "color",
+          "$description": "Texto secundário modo claro (slate-700)"
+        }
+      },
+      "muted": {
+        "dark": {
+          "$value": "#94A3B8",
+          "$type": "color",
+          "$description": "Texto atenuado, placeholders e metadados (slate-400)"
+        },
+        "light": {
+          "$value": "#64748B",
+          "$type": "color",
+          "$description": "Texto atenuado modo claro (slate-500)"
+        }
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "primary": {
+        "$value": "'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        "$type": "fontFamily",
+        "$description": "Família tipográfica primária focada em alta legibilidade e interfaces SaaS"
+      },
+      "mono": {
+        "$value": "'JetBrains Mono', 'Fira Code', monospace",
+        "$type": "fontFamily",
+        "$description": "Família monoespaçada para contadores, códigos e métricas numéricas"
+      }
+    },
+    "fontSize": {
+      "xs": {
+        "$value": "12px",
+        "$type": "dimension",
+        "lineHeight": "16px"
+      },
+      "sm": {
+        "$value": "14px",
+        "$type": "dimension",
+        "lineHeight": "20px"
+      },
+      "base": {
+        "$value": "16px",
+        "$type": "dimension",
+        "lineHeight": "24px"
+      },
+      "lg": {
+        "$value": "18px",
+        "$type": "dimension",
+        "lineHeight": "28px"
+      },
+      "xl": {
+        "$value": "20px",
+        "$type": "dimension",
+        "lineHeight": "28px"
+      },
+      "2xl": {
+        "$value": "24px",
+        "$type": "dimension",
+        "lineHeight": "32px"
+      },
+      "3xl": {
+        "$value": "30px",
+        "$type": "dimension",
+        "lineHeight": "36px"
+      },
+      "4xl": {
+        "$value": "36px",
+        "$type": "dimension",
+        "lineHeight": "40px"
+      }
+    },
+    "fontWeight": {
+      "regular": {
+        "$value": "400",
+        "$type": "fontWeight"
+      },
+      "medium": {
+        "$value": "500",
+        "$type": "fontWeight"
+      },
+      "semibold": {
+        "$value": "600",
+        "$type": "fontWeight"
+      },
+      "bold": {
+        "$value": "700",
+        "$type": "fontWeight"
+      }
+    }
+  },
+  "geometry": {
+    "borderRadius": {
+      "none": {
+        "$value": "0px",
+        "$type": "borderRadius"
+      },
+      "sm": {
+        "$value": "6px",
+        "$type": "borderRadius"
+      },
+      "md": {
+        "$value": "8px",
+        "$type": "borderRadius"
+      },
+      "lg": {
+        "$value": "10px",
+        "$type": "borderRadius"
+      },
+      "xl": {
+        "$value": "12px",
+        "$type": "borderRadius",
+        "$description": "Padrão de cantos suavizados do sistema (Tailwind rounded-xl) exigido no SSOT"
+      },
+      "2xl": {
+        "$value": "16px",
+        "$type": "borderRadius"
+      },
+      "full": {
+        "$value": "9999px",
+        "$type": "borderRadius",
+        "$description": "Usado para badges, chips e anéis circulares"
+      }
+    }
+  },
+  "spacing": {
+    "0": {
+      "$value": "0px",
+      "$type": "dimension"
+    },
+    "1": {
+      "$value": "4px",
+      "$type": "dimension"
+    },
+    "2": {
+      "$value": "8px",
+      "$type": "dimension"
+    },
+    "3": {
+      "$value": "12px",
+      "$type": "dimension"
+    },
+    "4": {
+      "$value": "16px",
+      "$type": "dimension"
+    },
+    "5": {
+      "$value": "20px",
+      "$type": "dimension"
+    },
+    "6": {
+      "$value": "24px",
+      "$type": "dimension"
+    },
+    "8": {
+      "$value": "32px",
+      "$type": "dimension"
+    },
+    "10": {
+      "$value": "40px",
+      "$type": "dimension"
+    },
+    "12": {
+      "$value": "48px",
+      "$type": "dimension"
+    },
+    "16": {
+      "$value": "64px",
+      "$type": "dimension"
+    }
+  },
+  "elevation": {
+    "card": {
+      "dark": {
+        "$value": "0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2)",
+        "$type": "boxShadow"
+      },
+      "light": {
+        "$value": "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)",
+        "$type": "boxShadow"
+      }
+    },
+    "modal": {
+      "dark": {
+        "$value": "0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4)",
+        "$type": "boxShadow"
+      },
+      "light": {
+        "$value": "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
+        "$type": "boxShadow"
+      }
+    },
+    "glowPrimary": {
+      "dark": {
+        "$value": "0 0 15px rgba(99, 102, 241, 0.25)",
+        "$type": "boxShadow"
+      }
+    },
+    "glowCritical": {
+      "dark": {
+        "$value": "0 0 15px rgba(244, 63, 94, 0.3)",
+        "$type": "boxShadow"
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "instant": {
+        "$value": "100ms",
+        "$type": "time"
+      },
+      "fast": {
+        "$value": "150ms",
+        "$type": "time"
+      },
+      "normal": {
+        "$value": "250ms",
+        "$type": "time"
+      },
+      "smooth": {
+        "$value": "400ms",
+        "$type": "time"
+      }
+    },
+    "easing": {
+      "default": {
+        "$value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "$type": "cubicBezier"
+      },
+      "spring": {
+        "$value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "$type": "cubicBezier"
+      }
+    }
+  }
+}
+
