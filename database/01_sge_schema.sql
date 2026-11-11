@@ -35,8 +35,6 @@ CREATE TABLE IF NOT EXISTS `cursos` (
   CONSTRAINT `chk_cursos_nome` CHECK ((char_length(trim(`nome`)) > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Exportação de dados foi desmarcado.
-
 -- Copiando estrutura para tabela sge_db.disciplinas
 CREATE TABLE IF NOT EXISTS `disciplinas` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -48,8 +46,6 @@ CREATE TABLE IF NOT EXISTS `disciplinas` (
   CONSTRAINT `fk_disciplinas_curso` FOREIGN KEY (`curso_id`) REFERENCES `cursos` (`id`) ON DELETE CASCADE,
   CONSTRAINT `chk_disciplinas_nome` CHECK ((char_length(trim(`nome`)) > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- Exportação de dados foi desmarcado.
 
 -- Copiando estrutura para tabela sge_db.itens_organizacao_semanal
 CREATE TABLE IF NOT EXISTS `itens_organizacao_semanal` (
@@ -66,8 +62,6 @@ CREATE TABLE IF NOT EXISTS `itens_organizacao_semanal` (
   CONSTRAINT `chk_itens_semanais_titulo` CHECK ((char_length(trim(`titulo`)) > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Exportação de dados foi desmarcado.
-
 -- Copiando estrutura para tabela sge_db.perfis
 CREATE TABLE IF NOT EXISTS `perfis` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -78,8 +72,6 @@ CREATE TABLE IF NOT EXISTS `perfis` (
   CONSTRAINT `chk_perfis_nome` CHECK ((char_length(trim(`nome`)) > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Exportação de dados foi desmarcado.
-
 -- Copiando estrutura para tabela sge_db.prova_tema
 CREATE TABLE IF NOT EXISTS `prova_tema` (
   `prova_id` int NOT NULL,
@@ -89,8 +81,6 @@ CREATE TABLE IF NOT EXISTS `prova_tema` (
   CONSTRAINT `fk_prova_tema_prova` FOREIGN KEY (`prova_id`) REFERENCES `provas` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_prova_tema_tema` FOREIGN KEY (`tema_id`) REFERENCES `temas` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- Exportação de dados foi desmarcado.
 
 -- Copiando estrutura para tabela sge_db.provas
 CREATE TABLE IF NOT EXISTS `provas` (
@@ -108,8 +98,6 @@ CREATE TABLE IF NOT EXISTS `provas` (
   CONSTRAINT `chk_provas_nome` CHECK ((char_length(trim(`nome`)) > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Exportação de dados foi desmarcado.
-
 -- Copiando estrutura para tabela sge_db.temas
 CREATE TABLE IF NOT EXISTS `temas` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -122,8 +110,6 @@ CREATE TABLE IF NOT EXISTS `temas` (
   CONSTRAINT `chk_temas_nome` CHECK ((char_length(trim(`nome`)) > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Exportação de dados foi desmarcado.
-
 -- Copiando estrutura para tabela sge_db.trabalho_tema
 CREATE TABLE IF NOT EXISTS `trabalho_tema` (
   `trabalho_id` int NOT NULL,
@@ -133,8 +119,6 @@ CREATE TABLE IF NOT EXISTS `trabalho_tema` (
   CONSTRAINT `fk_trabalho_tema_tema` FOREIGN KEY (`tema_id`) REFERENCES `temas` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_trabalho_tema_trabalho` FOREIGN KEY (`trabalho_id`) REFERENCES `trabalhos` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- Exportação de dados foi desmarcado.
 
 -- Copiando estrutura para tabela sge_db.trabalhos
 CREATE TABLE IF NOT EXISTS `trabalhos` (
@@ -152,11 +136,9 @@ CREATE TABLE IF NOT EXISTS `trabalhos` (
   CONSTRAINT `chk_trabalhos_nome` CHECK ((char_length(trim(`nome`)) > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Exportação de dados foi desmarcado.
-
 -- Copiando estrutura para view sge_db.vw_progresso_curso
 -- Criando tabela temporária para evitar erros de dependência de VIEW
-CREATE TABLE `vw_progresso_curso` (
+CREATE TABLE IF NOT EXISTS `vw_progresso_curso` (
 	`curso_id` INT NOT NULL,
 	`perfil_id` INT NOT NULL,
 	`nome` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_0900_ai_ci',
@@ -167,7 +149,7 @@ CREATE TABLE `vw_progresso_curso` (
 
 -- Copiando estrutura para view sge_db.vw_progresso_disciplina
 -- Criando tabela temporária para evitar erros de dependência de VIEW
-CREATE TABLE `vw_progresso_disciplina` (
+CREATE TABLE IF NOT EXISTS `vw_progresso_disciplina` (
 	`disciplina_id` INT NOT NULL,
 	`curso_id` INT NOT NULL,
 	`nome` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_0900_ai_ci',
@@ -219,3 +201,4 @@ CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `vw_progresso_disciplina` A
 /*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;
+

@@ -224,3 +224,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Node / Frontend (Next.js)
+node_modules/
+.next/
+out/
+build/
