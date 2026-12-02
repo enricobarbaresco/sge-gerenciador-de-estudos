@@ -216,6 +216,8 @@ node_modules/
 .next/
 out/
 build/
+.env*.local
+!frontend/src/lib/
 __marimo__/
 
 # Streamlit

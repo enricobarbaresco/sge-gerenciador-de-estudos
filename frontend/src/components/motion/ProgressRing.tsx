@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
@@ -103,3 +105,4 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
     </div>
   );
 };
+

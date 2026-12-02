@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
@@ -93,3 +95,4 @@ export const ThemeItemRow: React.FC<ThemeItemRowProps> = ({
     </div>
   );
 };
+

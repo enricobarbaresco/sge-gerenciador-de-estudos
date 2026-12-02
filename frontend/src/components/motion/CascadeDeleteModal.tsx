@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 
@@ -52,13 +54,13 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
       y: 0,
       transition: {
         duration: shouldReduceMotion ? 0.05 : 0.25,
-        ease: [0.34, 1.56, 0.64, 1], // Spring easing
+        ease: [0.34, 1.56, 0.64, 1] as const, // Spring easing
       },
     },
     exit: {
       opacity: 0,
       scale: shouldReduceMotion ? 1 : 0.96,
-      transition: { duration: 0.15, ease: 'easeIn' },
+      transition: { duration: 0.15, ease: 'easeIn' as const },
     },
   };
 
@@ -171,3 +173,4 @@ export const CascadeDeleteModal: React.FC<CascadeDeleteModalProps> = ({
     </AnimatePresence>
   );
 };
+
