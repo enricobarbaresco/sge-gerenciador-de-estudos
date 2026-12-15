@@ -149,7 +149,7 @@ Acesse a aplicação no navegador em: `http://localhost:3000`
 - [x] Modelagem física do banco de dados e views de progresso (Fase 1)
 - [x] Prototipação UI/UX e Design System no Figma (Design Tokens W3C, Wireframes e Componentes)
 - [x] Construção dos endpoints REST em FastAPI (Fase 2)
-- [ ] Interface visual com Next.js e Tailwind CSS (Fase 3)
+- [x] Interface visual com Next.js e Tailwind CSS (Fase 3)
 - [ ] Testes de integração e validação de regras de negócio (Fase 4)
 - [ ] Autenticação de usuários e login (Roadmap pós-MVP)
 
