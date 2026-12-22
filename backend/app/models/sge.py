@@ -56,7 +56,8 @@ class Perfil(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     nome: Mapped[str] = mapped_column(String(150), nullable=False)
     data_nascimento: Mapped[date | None] = mapped_column(Date, nullable=True)
-    email: Mapped[str | None] = mapped_column(String(150), nullable=True)
+    email: Mapped[str] = mapped_column(String(150), nullable=False, unique=True)
+    senha_hash: Mapped[str] = mapped_column(String(255), nullable=False)
 
     cursos: Mapped[list["Curso"]] = relationship(
         back_populates="perfil", cascade="all, delete-orphan", passive_deletes=True

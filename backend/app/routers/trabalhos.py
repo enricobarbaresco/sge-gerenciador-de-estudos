@@ -2,8 +2,13 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import get_db
-from app.models import Disciplina, Trabalho
-from app.routers.helpers import get_or_404, resolve_temas_da_disciplina
+from app.core.security import get_current_user
+from app.models import Curso, Disciplina, Perfil, Trabalho
+from app.routers.helpers import (
+    get_owned_disciplina,
+    get_owned_trabalho,
+    resolve_temas_da_disciplina,
+)
 from app.schemas import TrabalhoCreate, TrabalhoOut, TrabalhoUpdate
 
 router = APIRouter(prefix="/trabalhos", tags=["Trabalhos"])
@@ -13,19 +18,32 @@ router = APIRouter(prefix="/trabalhos", tags=["Trabalhos"])
 def listar_trabalhos(
     disciplina_id: int | None = Query(default=None),
     entregue: bool | None = Query(default=None),
+    current_user: Perfil = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[Trabalho]:
-    query = db.query(Trabalho).options(joinedload(Trabalho.temas))
+    query = (
+        db.query(Trabalho)
+        .options(joinedload(Trabalho.temas))
+        .join(Disciplina, Trabalho.disciplina_id == Disciplina.id)
+        .join(Curso, Disciplina.curso_id == Curso.id)
+        .filter(Curso.perfil_id == current_user.id)
+    )
     if disciplina_id is not None:
         query = query.filter(Trabalho.disciplina_id == disciplina_id)
     if entregue is not None:
         query = query.filter(Trabalho.entregue == entregue)
-    return query.order_by(Trabalho.entregue, Trabalho.data_entrega, Trabalho.horario).all()
+    return query.order_by(
+        Trabalho.entregue, Trabalho.data_entrega, Trabalho.horario
+    ).all()
 
 
 @router.post("/", response_model=TrabalhoOut, status_code=status.HTTP_201_CREATED)
-def criar_trabalho(payload: TrabalhoCreate, db: Session = Depends(get_db)) -> Trabalho:
-    get_or_404(db, Disciplina, payload.disciplina_id, "Disciplina")
+def criar_trabalho(
+    payload: TrabalhoCreate,
+    current_user: Perfil = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Trabalho:
+    get_owned_disciplina(db, payload.disciplina_id, current_user.id)
     temas = resolve_temas_da_disciplina(db, payload.disciplina_id, payload.tema_ids)
     dados = payload.model_dump(exclude={"tema_ids"})
     trabalho = Trabalho(**dados, temas=temas)
@@ -36,15 +54,22 @@ def criar_trabalho(payload: TrabalhoCreate, db: Session = Depends(get_db)) -> Tr
 
 
 @router.get("/{trabalho_id}", response_model=TrabalhoOut)
-def obter_trabalho(trabalho_id: int, db: Session = Depends(get_db)) -> Trabalho:
-    return get_or_404(db, Trabalho, trabalho_id, "Trabalho")
+def obter_trabalho(
+    trabalho_id: int,
+    current_user: Perfil = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> Trabalho:
+    return get_owned_trabalho(db, trabalho_id, current_user.id)
 
 
 @router.patch("/{trabalho_id}", response_model=TrabalhoOut)
 def atualizar_trabalho(
-    trabalho_id: int, payload: TrabalhoUpdate, db: Session = Depends(get_db)
+    trabalho_id: int,
+    payload: TrabalhoUpdate,
+    current_user: Perfil = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ) -> Trabalho:
-    trabalho = get_or_404(db, Trabalho, trabalho_id, "Trabalho")
+    trabalho = get_owned_trabalho(db, trabalho_id, current_user.id)
     dados = payload.model_dump(exclude_unset=True, exclude={"tema_ids"})
     for campo, valor in dados.items():
         setattr(trabalho, campo, valor)
@@ -58,7 +83,11 @@ def atualizar_trabalho(
 
 
 @router.delete("/{trabalho_id}", status_code=status.HTTP_204_NO_CONTENT)
-def deletar_trabalho(trabalho_id: int, db: Session = Depends(get_db)) -> None:
-    trabalho = get_or_404(db, Trabalho, trabalho_id, "Trabalho")
+def deletar_trabalho(
+    trabalho_id: int,
+    current_user: Perfil = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    trabalho = get_owned_trabalho(db, trabalho_id, current_user.id)
     db.delete(trabalho)
     db.commit()

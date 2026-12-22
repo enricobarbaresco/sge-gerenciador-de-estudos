@@ -20,20 +20,46 @@ NomeObrigatorio = Annotated[str, Field(min_length=1, max_length=150)]
 
 
 # ---------------------------------------------------------------------------
-# Perfis
+# Autenticação e Perfis
 # ---------------------------------------------------------------------------
+def _normalizar_email(email: str) -> str:
+    limpo = email.strip().lower()
+    if not limpo or "@" not in limpo:
+        raise ValueError("Informe um e-mail válido.")
+    return limpo
+
+
 class PerfilBase(BaseModel):
     nome: NomeObrigatorio
     data_nascimento: date | None = None
-    email: str | None = Field(default=None, max_length=150)
+    email: str = Field(min_length=3, max_length=150)
 
     @field_validator("nome")
     @classmethod
     def validar_nome(cls, v: str) -> str:
         return _validar_texto_nao_vazio(v)  # type: ignore[return-value]
 
+    @field_validator("email")
+    @classmethod
+    def validar_email(cls, v: str) -> str:
+        return _normalizar_email(v)
 
-class PerfilCreate(PerfilBase):
+
+class CadastroRequest(PerfilBase):
+    senha: str = Field(min_length=8, max_length=128)
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=150)
+    senha: str = Field(min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def validar_email(cls, v: str) -> str:
+        return _normalizar_email(v)
+
+
+class PerfilCreate(CadastroRequest):
     pass
 
 
@@ -47,10 +73,21 @@ class PerfilUpdate(BaseModel):
     def validar_nome(cls, v: str | None) -> str | None:
         return _validar_texto_nao_vazio(v)
 
+    @field_validator("email")
+    @classmethod
+    def validar_email(cls, v: str | None) -> str | None:
+        return _normalizar_email(v) if v is not None else None
+
 
 class PerfilOut(PerfilBase):
     model_config = ConfigDict(from_attributes=True)
     id: int
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    perfil: PerfilOut
 
 
 # ---------------------------------------------------------------------------
@@ -76,7 +113,7 @@ class CursoBase(BaseModel):
 
 
 class CursoCreate(CursoBase):
-    perfil_id: int
+    pass
 
 
 class CursoUpdate(BaseModel):
@@ -293,7 +330,7 @@ class ItemSemanalBase(BaseModel):
 
 
 class ItemSemanalCreate(ItemSemanalBase):
-    perfil_id: int
+    pass
 
 
 class ItemSemanalUpdate(BaseModel):

@@ -27,6 +27,12 @@ class Settings:
         if origin.strip()
     ]
 
+    JWT_SECRET_KEY: str = os.getenv(
+        "JWT_SECRET_KEY", "sge-dev-secret-key-alterar-em-producao"
+    )
+    JWT_ALGORITHM: str = "HS256"
+    JWT_EXPIRE_MINUTES: int = int(os.getenv("JWT_EXPIRE_MINUTES", "1440"))
+
     @property
     def database_url(self) -> str:
         """Monta a URL de conexão SQLAlchemy + PyMySQL com suporte a utf8mb4."""

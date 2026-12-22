@@ -1,4 +1,5 @@
 from app.schemas.sge import (
+    CadastroRequest,
     CursoCreate,
     CursoOut,
     CursoProgressoOut,
@@ -10,6 +11,7 @@ from app.schemas.sge import (
     ItemSemanalCreate,
     ItemSemanalOut,
     ItemSemanalUpdate,
+    LoginRequest,
     PerfilCreate,
     PerfilOut,
     PerfilUpdate,
@@ -19,12 +21,14 @@ from app.schemas.sge import (
     TemaCreate,
     TemaOut,
     TemaUpdate,
+    TokenResponse,
     TrabalhoCreate,
     TrabalhoOut,
     TrabalhoUpdate,
 )
 
 __all__ = [
+    "CadastroRequest",
     "CursoCreate",
     "CursoOut",
     "CursoProgressoOut",
@@ -36,6 +40,7 @@ __all__ = [
     "ItemSemanalCreate",
     "ItemSemanalOut",
     "ItemSemanalUpdate",
+    "LoginRequest",
     "PerfilCreate",
     "PerfilOut",
     "PerfilUpdate",
@@ -45,6 +50,7 @@ __all__ = [
     "TemaCreate",
     "TemaOut",
     "TemaUpdate",
+    "TokenResponse",
     "TrabalhoCreate",
     "TrabalhoOut",
     "TrabalhoUpdate",

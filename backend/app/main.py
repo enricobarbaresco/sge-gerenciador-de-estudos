@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import get_db
 from app.routers import (
+    auth,
     cursos,
     disciplinas,
     organizacao_semanal,
@@ -44,6 +45,7 @@ def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
     return {"status": "ok", "database": "connected"}
 
 
+app.include_router(auth.router)
 app.include_router(perfis.router)
 app.include_router(cursos.router)
 app.include_router(disciplinas.router)

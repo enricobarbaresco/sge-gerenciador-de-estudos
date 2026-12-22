@@ -1,47 +1,44 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.security import get_current_user
 from app.models import Perfil
-from app.routers.helpers import get_or_404
-from app.schemas import PerfilCreate, PerfilOut, PerfilUpdate
+from app.schemas import PerfilOut, PerfilUpdate
 
 router = APIRouter(prefix="/perfis", tags=["Perfis"])
 
 
-@router.get("/", response_model=list[PerfilOut])
-def listar_perfis(db: Session = Depends(get_db)) -> list[Perfil]:
-    return db.query(Perfil).order_by(Perfil.id).all()
+@router.get("/me", response_model=PerfilOut)
+def obter_meu_perfil(current_user: Perfil = Depends(get_current_user)) -> Perfil:
+    return current_user
 
 
-@router.post("/", response_model=PerfilOut, status_code=status.HTTP_201_CREATED)
-def criar_perfil(payload: PerfilCreate, db: Session = Depends(get_db)) -> Perfil:
-    perfil = Perfil(**payload.model_dump())
-    db.add(perfil)
-    db.commit()
-    db.refresh(perfil)
-    return perfil
-
-
-@router.get("/{perfil_id}", response_model=PerfilOut)
-def obter_perfil(perfil_id: int, db: Session = Depends(get_db)) -> Perfil:
-    return get_or_404(db, Perfil, perfil_id, "Perfil")
-
-
-@router.patch("/{perfil_id}", response_model=PerfilOut)
-def atualizar_perfil(
-    perfil_id: int, payload: PerfilUpdate, db: Session = Depends(get_db)
+@router.patch("/me", response_model=PerfilOut)
+def atualizar_meu_perfil(
+    payload: PerfilUpdate,
+    current_user: Perfil = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ) -> Perfil:
-    perfil = get_or_404(db, Perfil, perfil_id, "Perfil")
-    for campo, valor in payload.model_dump(exclude_unset=True).items():
-        setattr(perfil, campo, valor)
+    dados = payload.model_dump(exclude_unset=True)
+    if "email" in dados and dados["email"] != current_user.email:
+        existente = db.query(Perfil).filter(Perfil.email == dados["email"]).first()
+        if existente is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Este e-mail já está em uso por outra conta.",
+            )
+    for campo, valor in dados.items():
+        setattr(current_user, campo, valor)
     db.commit()
-    db.refresh(perfil)
-    return perfil
+    db.refresh(current_user)
+    return current_user
 
 
-@router.delete("/{perfil_id}", status_code=status.HTTP_204_NO_CONTENT)
-def deletar_perfil(perfil_id: int, db: Session = Depends(get_db)) -> None:
-    perfil = get_or_404(db, Perfil, perfil_id, "Perfil")
-    db.delete(perfil)
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def deletar_meu_perfil(
+    current_user: Perfil = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    db.delete(current_user)
     db.commit()
