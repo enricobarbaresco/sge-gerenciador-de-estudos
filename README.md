@@ -8,6 +8,19 @@
 
 O **SGE** é uma aplicação Full Stack desenvolvida para ajudar estudantes a organizarem sua rotina acadêmica. O sistema oferece uma visão clara e hierárquica do progresso em cursos, disciplinas, tópicos de estudo, prazos de trabalhos e avaliações, além de contar com um organizador semanal independente.
 
+> **Aplicação no ar:** [Acesse o SGE em produção](https://sge-gerenciador-de-estudos.vercel.app)
+
+---
+
+## Sobre o Desenvolvimento (Engenharia de Software + Vibe Coding)
+
+Este projeto nasceu com o objetivo de transformar uma necessidade real da rotina de estudos em um produto completo de ponta a ponta. A construção foi conduzida no formato de **Vibe Coding**, utilizando assistência inteligente como ferramenta de aceleração, enquanto todas as decisões de arquitetura, regras de negócio e validações foram guiadas pelos conceitos aprendidos em **Engenharia de Software**:
+
+- **Análise e Modelagem:** levantamento de requisitos, desenho de fluxogramas e modelagem relacional em MySQL com integridade referencial, *views* de cálculo dinâmico e *triggers*.
+- **Arquitetura em Camadas:** separação clara entre persistência, regras de negócio na API REST (`FastAPI` + `SQLAlchemy` + `Pydantic`) e interface responsiva (`Next.js` + `TypeScript` + `Tailwind CSS`).
+- **Segurança Multiusuário:** autenticação baseada em tokens `JWT`, senhas protegidas com `bcrypt` e isolamento estrito de dados por usuário.
+- **Qualidade e Publicação:** suíte de testes automatizados de integração (`pytest`) e deploy contínuo em nuvem (`TiDB Cloud`, `Render` e `Vercel`).
+
 ---
 
 ## Funcionalidades Principais
