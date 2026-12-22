@@ -93,6 +93,8 @@ $$
 │   ├── figma_tokens_sync.py
 │   ├── figma_import_guide.md
 │   └── prototype_viewer.html
+├── render.yaml           # Blueprint de deploy gratuito do Backend no Render
+├── DEPLOY_GRATUITO.md    # Guia passo a passo para deploy (MySQL + Render + Vercel)
 └── README.md
 ```
 
@@ -144,6 +146,16 @@ npm run dev
 ```
 Acesse a aplicação no navegador em: `http://localhost:3000`
 
+### 4. Testes Automatizados (Backend)
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest -v
+```
+
+### 5. Deploy Gratuito na Nuvem
+Consulte o guia completo em [DEPLOY_GRATUITO.md](./DEPLOY_GRATUITO.md) para publicar o banco MySQL (TiDB Cloud/Aiven), a API (Render) e o Frontend (Vercel).
+
 ---
 
 ## Roadmap e Próximos Passos
@@ -152,7 +164,7 @@ Acesse a aplicação no navegador em: `http://localhost:3000`
 - [x] Prototipação UI/UX e Design System no Figma (Design Tokens W3C, Wireframes e Componentes)
 - [x] Construção dos endpoints REST em FastAPI (Fase 2)
 - [x] Interface visual com Next.js e Tailwind CSS (Fase 3)
-- [ ] Testes de integração e validação de regras de negócio (Fase 4)
+- [x] Testes de integração e validação de regras de negócio (Fase 4)
 - [x] Autenticação de usuários e login (JWT + bcrypt + isolamento por usuário)
 
 ---
