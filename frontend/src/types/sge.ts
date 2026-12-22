@@ -21,13 +21,25 @@ export interface Perfil {
   id: number;
   nome: string;
   data_nascimento: string | null;
-  email: string | null;
+  email: string;
 }
 
-export interface PerfilCreate {
+export interface CadastroPayload {
   nome: string;
+  email: string;
+  senha: string;
   data_nascimento?: string | null;
-  email?: string | null;
+}
+
+export interface LoginPayload {
+  email: string;
+  senha: string;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+  perfil: Perfil;
 }
 
 export interface Curso {
@@ -41,7 +53,6 @@ export interface Curso {
 }
 
 export interface CursoCreate {
-  perfil_id: number;
   nome: string;
   descricao?: string | null;
   instituicao?: string | null;
@@ -148,7 +159,6 @@ export interface ItemSemanal {
 }
 
 export interface ItemSemanalCreate {
-  perfil_id: number;
   titulo: string;
   dia_semana: DiaSemana;
   horario?: string | null;

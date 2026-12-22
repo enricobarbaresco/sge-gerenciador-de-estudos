@@ -1,98 +1,102 @@
 'use client';
 
+import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
-import { Plus, Trash2, User } from "lucide-react";
+import { Save, Trash2, User } from "lucide-react";
 
 import { CascadeDeleteModal } from "@/components/motion";
 import { AppShell } from "@/components/ui/AppShell";
 import { sgeApi } from "@/lib/api";
+import { clearAuthSession, getToken, saveAuthSession } from "@/lib/auth";
 import type { Perfil } from "@/types/sge";
 
 export default function PerfilPage() {
-  const [perfis, setPerfis] = useState<Perfil[]>([]);
+  const router = useRouter();
+  const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [dataNascimento, setDataNascimento] = useState("");
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
+  const [mensagem, setMensagem] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
-  const [alvoExclusao, setAlvoExclusao] = useState<{
-    perfil: Perfil;
-    cursos: number;
-    disciplinas: number;
-    temas: number;
-    trabalhos: number;
-    provas: number;
-  } | null>(null);
+  const [confirmarExclusao, setConfirmarExclusao] = useState(false);
+  const [deps, setDeps] = useState({
+    disciplinas: 0,
+    temas: 0,
+    trabalhos: 0,
+    provas: 0,
+  });
   const [excluindo, setExcluindo] = useState(false);
 
-  async function carregar() {
-    try {
-      setPerfis(await sgeApi.listarPerfis());
-      setErro(null);
-    } catch (err) {
-      setErro(
-        err instanceof Error ? err.message : "Erro ao carregar perfis."
-      );
-    } finally {
-      setCarregando(false);
-    }
-  }
-
   useEffect(() => {
+    async function carregar() {
+      try {
+        const me = await sgeApi.me();
+        setPerfil(me);
+        setNome(me.nome);
+        setEmail(me.email);
+        setDataNascimento(me.data_nascimento ?? "");
+        setErro(null);
+      } catch (err) {
+        setErro(
+          err instanceof Error ? err.message : "Erro ao carregar perfil."
+        );
+      } finally {
+        setCarregando(false);
+      }
+    }
     carregar();
   }, []);
 
-  async function handleCriar(e: FormEvent) {
+  async function handleSalvar(e: FormEvent) {
     e.preventDefault();
-    if (!nome.trim()) return;
+    if (!nome.trim() || !email.trim()) return;
     setSalvando(true);
+    setMensagem(null);
+    setErro(null);
     try {
-      await sgeApi.criarPerfil({
+      const atualizado = await sgeApi.atualizarMeuPerfil({
         nome: nome.trim(),
-        email: email.trim() || null,
+        email: email.trim(),
         data_nascimento: dataNascimento || null,
       });
-      setNome("");
-      setEmail("");
-      setDataNascimento("");
-      await carregar();
+      setPerfil(atualizado);
+      const token = getToken();
+      if (token) saveAuthSession(token, atualizado);
+      setMensagem("Dados do perfil atualizados com sucesso.");
     } catch (err) {
-      setErro(err instanceof Error ? err.message : "Erro ao criar perfil.");
+      setErro(
+        err instanceof Error ? err.message : "Erro ao atualizar perfil."
+      );
     } finally {
       setSalvando(false);
     }
   }
 
-  async function prepararExclusao(perfil: Perfil) {
-    const cursos = await sgeApi.listarCursos(perfil.id);
-    const cursoIds = new Set(cursos.map((c) => c.id));
-    const todasDiscs = await sgeApi.listarDisciplinas();
-    const discsDoPerfil = todasDiscs.filter((d) => cursoIds.has(d.curso_id));
-    const discIds = new Set(discsDoPerfil.map((d) => d.id));
-    const [temas, trabalhos, provas] = await Promise.all([
+  async function prepararExclusao() {
+    const [discs, temas, trabalhos, provas] = await Promise.all([
+      sgeApi.listarDisciplinas(),
       sgeApi.listarTemas(),
       sgeApi.listarTrabalhos(),
       sgeApi.listarProvas(),
     ]);
-    setAlvoExclusao({
-      perfil,
-      cursos: cursos.length,
-      disciplinas: discsDoPerfil.length,
-      temas: temas.filter((t) => discIds.has(t.disciplina_id)).length,
-      trabalhos: trabalhos.filter((t) => discIds.has(t.disciplina_id)).length,
-      provas: provas.filter((p) => discIds.has(p.disciplina_id)).length,
+    setDeps({
+      disciplinas: discs.length,
+      temas: temas.length,
+      trabalhos: trabalhos.length,
+      provas: provas.length,
     });
+    setConfirmarExclusao(true);
   }
 
-  async function confirmarExclusao() {
-    if (!alvoExclusao) return;
+  async function handleExcluirConta() {
     setExcluindo(true);
     try {
-      await sgeApi.deletarPerfil(alvoExclusao.perfil.id);
-      setAlvoExclusao(null);
-      await carregar();
+      await sgeApi.deletarMeuPerfil();
+      clearAuthSession();
+      router.replace("/login");
     } finally {
       setExcluindo(false);
     }
@@ -100,13 +104,11 @@ export default function PerfilPage() {
 
   return (
     <AppShell apiOnline={!erro}>
-      <div className="mx-auto max-w-4xl space-y-8">
+      <div className="mx-auto max-w-3xl space-y-8">
         <header>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Perfis de Estudante
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight">Meu Perfil</h1>
           <p className="mt-1 text-sm text-status-neutral">
-            Cadastre o perfil principal para vincular cursos e planner semanal
+            Gerencie seus dados pessoais e credenciais da conta
           </p>
         </header>
 
@@ -116,94 +118,108 @@ export default function PerfilPage() {
           </div>
         )}
 
-        <form
-          onSubmit={handleCriar}
-          className="grid gap-4 rounded-sge-card border border-border-subtle bg-surface-elevated p-5 sm:grid-cols-3"
-        >
-          <input
-            type="text"
-            required
-            placeholder="Nome completo *"
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            className="rounded-xl border border-border-subtle bg-canvas-dark px-3.5 py-2.5 text-sm outline-none focus:border-border-focused"
-          />
-          <input
-            type="email"
-            placeholder="E-mail (opcional)"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="rounded-xl border border-border-subtle bg-canvas-dark px-3.5 py-2.5 text-sm outline-none focus:border-border-focused"
-          />
-          <div className="flex gap-2">
-            <input
-              type="date"
-              value={dataNascimento}
-              onChange={(e) => setDataNascimento(e.target.value)}
-              className="flex-1 rounded-xl border border-border-subtle bg-canvas-dark px-3 py-2.5 text-sm outline-none focus:border-border-focused"
-            />
-            <button
-              type="submit"
-              disabled={salvando}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary-indigo px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-indigo/90 disabled:opacity-50"
-            >
-              <Plus className="h-4 w-4" />
-              Criar
-            </button>
+        {mensagem && (
+          <div className="rounded-sge-card border border-status-success/40 bg-status-success/10 p-3.5 text-sm text-status-success">
+            {mensagem}
           </div>
-        </form>
+        )}
 
-        <section className="space-y-3">
-          {carregando ? (
-            <p className="text-sm text-status-neutral">Carregando perfis...</p>
-          ) : perfis.length === 0 ? (
-            <p className="text-sm text-status-neutral">
-              Nenhum perfil cadastrado ainda.
-            </p>
-          ) : (
-            perfis.map((p) => (
-              <div
-                key={p.id}
-                className="flex items-center justify-between rounded-sge-card border border-border-subtle bg-surface-elevated p-4"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-indigo/15 text-primary-indigo">
-                    <User className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="font-semibold">{p.nome}</p>
-                    <p className="text-xs text-status-neutral">
-                      ID #{p.id}
-                      {p.email ? ` • ${p.email}` : ""}
-                      {p.data_nascimento ? ` • Nasc: ${p.data_nascimento}` : ""}
-                    </p>
-                  </div>
+        {carregando ? (
+          <p className="text-sm text-status-neutral">Carregando perfil...</p>
+        ) : perfil ? (
+          <div className="space-y-6">
+            <form
+              onSubmit={handleSalvar}
+              className="space-y-4 rounded-sge-card border border-border-subtle bg-surface-elevated p-6"
+            >
+              <div className="flex items-center gap-3 border-b border-border-subtle pb-4">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-indigo/15 text-primary-indigo">
+                  <User className="h-5 w-5" />
                 </div>
-                <button
-                  onClick={() => prepararExclusao(p)}
-                  className="rounded-lg p-2 text-status-neutral transition hover:bg-status-danger/15 hover:text-status-danger"
-                  title="Excluir perfil"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div>
+                  <p className="font-semibold">{perfil.nome}</p>
+                  <p className="text-xs text-status-neutral">{perfil.email}</p>
+                </div>
               </div>
-            ))
-          )}
-        </section>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-status-neutral">
+                    Nome completo
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    className="w-full rounded-xl border border-border-subtle bg-canvas-dark px-3.5 py-2.5 text-sm outline-none focus:border-border-focused"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-status-neutral">
+                    E-mail
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full rounded-xl border border-border-subtle bg-canvas-dark px-3.5 py-2.5 text-sm outline-none focus:border-border-focused"
+                  />
+                </div>
+              </div>
+
+              <div className="max-w-xs">
+                <label className="mb-1.5 block text-xs font-medium text-status-neutral">
+                  Data de nascimento
+                </label>
+                <input
+                  type="date"
+                  value={dataNascimento}
+                  onChange={(e) => setDataNascimento(e.target.value)}
+                  className="w-full rounded-xl border border-border-subtle bg-canvas-dark px-3.5 py-2.5 text-sm outline-none focus:border-border-focused"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={salvando}
+                className="inline-flex items-center gap-2 rounded-xl bg-primary-indigo px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-indigo/90 disabled:opacity-50"
+              >
+                <Save className="h-4 w-4" />
+                {salvando ? "Salvando..." : "Salvar alterações"}
+              </button>
+            </form>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-sge-card border border-status-danger/30 bg-status-danger/5 p-5">
+              <div>
+                <h2 className="text-sm font-semibold text-status-danger">
+                  Zona de perigo
+                </h2>
+                <p className="mt-0.5 text-xs text-status-neutral">
+                  Excluir sua conta remove permanentemente todos os seus cursos,
+                  disciplinas, temas e planner semanal.
+                </p>
+              </div>
+              <button
+                onClick={prepararExclusao}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-status-danger px-4 py-2 text-xs font-semibold text-white transition hover:bg-status-danger/90"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Excluir minha conta
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <CascadeDeleteModal
-        isOpen={alvoExclusao !== null}
-        entityName={alvoExclusao?.perfil.nome ?? ""}
+        isOpen={confirmarExclusao}
+        entityName={perfil?.nome ?? ""}
         entityType="Perfil"
-        dependencies={{
-          disciplinas: alvoExclusao?.disciplinas ?? 0,
-          temas: alvoExclusao?.temas ?? 0,
-          trabalhos: alvoExclusao?.trabalhos ?? 0,
-          provas: alvoExclusao?.provas ?? 0,
-        }}
-        onClose={() => setAlvoExclusao(null)}
-        onConfirm={confirmarExclusao}
+        dependencies={deps}
+        onClose={() => setConfirmarExclusao(false)}
+        onConfirm={handleExcluirConta}
         isDeleting={excluindo}
       />
     </AppShell>

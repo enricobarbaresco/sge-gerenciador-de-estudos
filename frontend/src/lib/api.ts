@@ -1,4 +1,6 @@
+import { clearAuthSession, getToken } from "@/lib/auth";
 import type {
+  CadastroPayload,
   Curso,
   CursoCreate,
   CursoProgresso,
@@ -7,27 +9,50 @@ import type {
   DisciplinaProgresso,
   ItemSemanal,
   ItemSemanalCreate,
+  LoginPayload,
   Perfil,
-  PerfilCreate,
   Prova,
   ProvaCreate,
   Tema,
   TemaCreate,
+  TokenResponse,
   Trabalho,
   TrabalhoCreate,
 } from "@/types/sge";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+async function request<T>(
+  path: string,
+  options?: RequestInit,
+  requireAuth = true
+): Promise<T> {
+  const token = getToken();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...((options?.headers as Record<string, string>) ?? {}),
+  };
+
+  if (requireAuth && token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(options?.headers ?? {}),
-    },
+    headers,
     cache: "no-store",
   });
+
+  if (response.status === 401 && requireAuth) {
+    clearAuthSession();
+    if (
+      typeof window !== "undefined" &&
+      !window.location.pathname.startsWith("/login") &&
+      !window.location.pathname.startsWith("/cadastro")
+    ) {
+      window.location.href = "/login";
+    }
+  }
 
   if (!response.ok) {
     const detail = await response.text();
@@ -42,31 +67,39 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const sgeApi = {
-  health: () => request<{ status: string; database: string }>("/health"),
+  health: () => request<{ status: string; database: string }>("/health", undefined, false),
 
-  // Perfis
-  listarPerfis: () => request<Perfil[]>("/perfis/"),
-  criarPerfil: (payload: PerfilCreate) =>
-    request<Perfil>("/perfis/", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  atualizarPerfil: (id: number, payload: Partial<PerfilCreate>) =>
-    request<Perfil>(`/perfis/${id}`, {
+  // Autenticação
+  cadastrar: (payload: CadastroPayload) =>
+    request<TokenResponse>(
+      "/auth/cadastro",
+      { method: "POST", body: JSON.stringify(payload) },
+      false
+    ),
+  login: (payload: LoginPayload) =>
+    request<TokenResponse>(
+      "/auth/login",
+      { method: "POST", body: JSON.stringify(payload) },
+      false
+    ),
+  me: () => request<Perfil>("/auth/me"),
+
+  // Perfil autenticado
+  atualizarMeuPerfil: (payload: {
+    nome?: string;
+    email?: string;
+    data_nascimento?: string | null;
+  }) =>
+    request<Perfil>("/perfis/me", {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
-  deletarPerfil: (id: number) =>
-    request<void>(`/perfis/${id}`, { method: "DELETE" }),
+  deletarMeuPerfil: () => request<void>("/perfis/me", { method: "DELETE" }),
 
   // Cursos
-  listarCursos: (perfilId?: number) =>
-    request<Curso[]>(perfilId ? `/cursos/?perfil_id=${perfilId}` : "/cursos/"),
+  listarCursos: () => request<Curso[]>("/cursos/"),
   obterCurso: (cursoId: number) => request<Curso>(`/cursos/${cursoId}`),
-  listarProgressoCursos: (perfilId?: number) =>
-    request<CursoProgresso[]>(
-      perfilId ? `/cursos/progresso?perfil_id=${perfilId}` : "/cursos/progresso"
-    ),
+  listarProgressoCursos: () => request<CursoProgresso[]>("/cursos/progresso"),
   obterProgressoCurso: (cursoId: number) =>
     request<CursoProgresso>(`/cursos/${cursoId}/progresso`),
   criarCurso: (payload: CursoCreate) =>
@@ -160,12 +193,7 @@ export const sgeApi = {
     request<void>(`/provas/${id}`, { method: "DELETE" }),
 
   // Organização Semanal
-  listarItensSemanais: (perfilId?: number) =>
-    request<ItemSemanal[]>(
-      perfilId
-        ? `/itens-semanais/?perfil_id=${perfilId}`
-        : "/itens-semanais/"
-    ),
+  listarItensSemanais: () => request<ItemSemanal[]>("/itens-semanais/"),
   criarItemSemanal: (payload: ItemSemanalCreate) =>
     request<ItemSemanal>("/itens-semanais/", {
       method: "POST",

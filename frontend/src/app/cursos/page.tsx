@@ -8,12 +8,10 @@ import { CascadeDeleteModal, ProgressRing } from "@/components/motion";
 import { AppShell } from "@/components/ui/AppShell";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { sgeApi } from "@/lib/api";
-import type { CursoProgresso, Perfil } from "@/types/sge";
+import type { CursoProgresso } from "@/types/sge";
 
 export default function CursosPage() {
   const [cursos, setCursos] = useState<CursoProgresso[]>([]);
-  const [perfis, setPerfis] = useState<Perfil[]>([]);
-  const [perfilId, setPerfilId] = useState<number | "">("");
   const [nome, setNome] = useState("");
   const [instituicao, setInstituicao] = useState("");
   const [dataInicio, setDataInicio] = useState("");
@@ -33,15 +31,7 @@ export default function CursosPage() {
 
   async function carregar() {
     try {
-      const [cursosData, perfisData] = await Promise.all([
-        sgeApi.listarProgressoCursos(),
-        sgeApi.listarPerfis(),
-      ]);
-      setCursos(cursosData);
-      setPerfis(perfisData);
-      if (perfisData.length > 0 && perfilId === "") {
-        setPerfilId(perfisData[0].id);
-      }
+      setCursos(await sgeApi.listarProgressoCursos());
       setErro(null);
     } catch (err) {
       setErro(
@@ -58,11 +48,10 @@ export default function CursosPage() {
 
   async function handleCriarCurso(e: FormEvent) {
     e.preventDefault();
-    if (!nome.trim() || perfilId === "") return;
+    if (!nome.trim()) return;
     setSalvando(true);
     try {
       await sgeApi.criarCurso({
-        perfil_id: Number(perfilId),
         nome: nome.trim(),
         instituicao: instituicao.trim() || null,
         data_inicio: dataInicio || null,
@@ -125,75 +114,50 @@ export default function CursosPage() {
           </div>
         )}
 
-        {perfis.length === 0 && !carregando ? (
-          <div className="rounded-sge-card border border-status-warning/40 bg-status-warning/10 p-4 text-sm">
-            Antes de criar um curso,{" "}
-            <Link
-              href="/perfil"
-              className="font-semibold text-primary-indigo hover:underline"
-            >
-              cadastre um perfil de estudante
-            </Link>
-            .
+        <form
+          onSubmit={handleCriarCurso}
+          className="grid gap-3 rounded-sge-card border border-border-subtle bg-surface-elevated p-5 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          <input
+            type="text"
+            required
+            placeholder="Nome do curso *"
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            className="rounded-xl border border-border-subtle bg-canvas-dark px-3.5 py-2.5 text-sm outline-none focus:border-border-focused"
+          />
+          <input
+            type="text"
+            placeholder="Instituição (ex: FATEC)"
+            value={instituicao}
+            onChange={(e) => setInstituicao(e.target.value)}
+            className="rounded-xl border border-border-subtle bg-canvas-dark px-3.5 py-2.5 text-sm outline-none focus:border-border-focused"
+          />
+          <div className="flex gap-2">
+            <input
+              type="date"
+              title="Data de início"
+              value={dataInicio}
+              onChange={(e) => setDataInicio(e.target.value)}
+              className="w-1/2 rounded-xl border border-border-subtle bg-canvas-dark px-2.5 py-2.5 text-xs outline-none focus:border-border-focused"
+            />
+            <input
+              type="date"
+              title="Data de término"
+              value={dataTermino}
+              onChange={(e) => setDataTermino(e.target.value)}
+              className="w-1/2 rounded-xl border border-border-subtle bg-canvas-dark px-2.5 py-2.5 text-xs outline-none focus:border-border-focused"
+            />
           </div>
-        ) : (
-          <form
-            onSubmit={handleCriarCurso}
-            className="grid gap-3 rounded-sge-card border border-border-subtle bg-surface-elevated p-5 sm:grid-cols-2 lg:grid-cols-5"
+          <button
+            type="submit"
+            disabled={salvando}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary-indigo px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-indigo/90 disabled:opacity-50"
           >
-            <select
-              value={perfilId}
-              onChange={(e) => setPerfilId(Number(e.target.value))}
-              required
-              className="rounded-xl border border-border-subtle bg-canvas-dark px-3 py-2.5 text-sm outline-none focus:border-border-focused"
-            >
-              {perfis.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nome}
-                </option>
-              ))}
-            </select>
-            <input
-              type="text"
-              required
-              placeholder="Nome do curso *"
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-              className="rounded-xl border border-border-subtle bg-canvas-dark px-3.5 py-2.5 text-sm outline-none focus:border-border-focused"
-            />
-            <input
-              type="text"
-              placeholder="Instituição (ex: FATEC)"
-              value={instituicao}
-              onChange={(e) => setInstituicao(e.target.value)}
-              className="rounded-xl border border-border-subtle bg-canvas-dark px-3.5 py-2.5 text-sm outline-none focus:border-border-focused"
-            />
-            <div className="flex gap-2">
-              <input
-                type="date"
-                title="Data de início"
-                value={dataInicio}
-                onChange={(e) => setDataInicio(e.target.value)}
-                className="w-1/2 rounded-xl border border-border-subtle bg-canvas-dark px-2.5 py-2.5 text-xs outline-none focus:border-border-focused"
-              />
-              <input
-                type="date"
-                title="Data de término"
-                value={dataTermino}
-                onChange={(e) => setDataTermino(e.target.value)}
-                className="w-1/2 rounded-xl border border-border-subtle bg-canvas-dark px-2.5 py-2.5 text-xs outline-none focus:border-border-focused"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={salvando}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary-indigo px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-indigo/90 disabled:opacity-50"
-            >
-              <Plus className="h-4 w-4" />
-              Novo Curso
-            </button>
-          </form>
-        )}
+            <Plus className="h-4 w-4" />
+            Novo Curso
+          </button>
+        </form>
 
         {carregando ? (
           <p className="text-sm text-status-neutral">Carregando cursos...</p>
