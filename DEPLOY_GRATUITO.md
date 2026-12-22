@@ -1,24 +1,25 @@
 # Guia de Deploy Gratuito — SGE
 
 Este guia mostra como publicar o **SGE** na nuvem sem custos iniciais usando:
-- **Banco de Dados (MySQL 8.0):** [TiDB Cloud](https://tidbcloud.com/) *(Starter gratuito)* ou [Aiven](https://aiven.io/) *(MySQL gratuito)*
+- **Banco de Dados (MySQL 8.0 compatível):** [TiDB Cloud](https://tidbcloud.com/) *(Starter gratuito, sem cartão de crédito)*
 - **Backend (FastAPI):** [Render](https://render.com/) *(plano Free)*
 - **Frontend (Next.js):** [Vercel](https://vercel.com/) *(plano Hobby gratuito)*
 
 ---
 
-## 1. Banco de Dados MySQL na Nuvem (TiDB Cloud ou Aiven)
+## 1. Banco de Dados MySQL na Nuvem (TiDB Cloud Starter)
 
-1. Crie uma conta gratuita no **TiDB Cloud** (Serverless/Starter) ou **Aiven** (MySQL).
-2. Crie um cluster/serviço e anote as credenciais:
+1. Crie uma conta gratuita no **[TiDB Cloud](https://tidbcloud.com/)** (não exige cartão de crédito).
+2. Crie um cluster **TiDB Cloud Starter** (gratuito, `5 GiB`).
+3. No painel do cluster, clique em **Connect** e anote as credenciais:
    - `DB_HOST`
-   - `DB_PORT` (ex.: `4000` no TiDB Cloud ou a porta fornecida pelo Aiven)
+   - `DB_PORT` (geralmente `4000`)
    - `DB_USER`
-   - `DB_PASSWORD`
-3. Conecte-se ao banco pelo cliente web do provedor (ou HeidiSQL / MySQL Workbench com SSL ativado) e execute o script completo:
-   - `database/01_sge_schema.sql`
+   - `DB_PASSWORD` (clique em *Generate Password* se ainda não tiver)
+4. Abra o **SQL Editor** dentro do próprio painel do TiDB Cloud (ou conecte via HeidiSQL com SSL ativado) e execute o script completo:
+   - `database/04_sge_schema_tidb.sql`
 
-> **Dica:** O backend já possui suporte nativo a conexão TLS/SSL (`DB_SSL=true`), exigida por bancos na nuvem.
+> **Dica:** O backend já possui suporte nativo a conexão TLS/SSL (`DB_SSL=true`), exigida pelo TiDB Cloud.
 
 ---
 
