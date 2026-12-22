@@ -20,6 +20,9 @@ class Settings:
     DB_USER: str = os.getenv("DB_USER", "root")
     DB_PASSWORD: str = os.getenv("DB_PASSWORD", "")
     DB_NAME: str = os.getenv("DB_NAME", "sge_db")
+    DB_SSL: bool = os.getenv("DB_SSL", "false").lower() in ("1", "true", "yes")
+    DB_SSL_CA: str | None = os.getenv("DB_SSL_CA") or None
+    DATABASE_URL_ENV: str | None = os.getenv("DATABASE_URL") or None
 
     CORS_ORIGINS: list[str] = [
         origin.strip()
@@ -36,6 +39,11 @@ class Settings:
     @property
     def database_url(self) -> str:
         """Monta a URL de conexão SQLAlchemy + PyMySQL com suporte a utf8mb4."""
+        if self.DATABASE_URL_ENV:
+            url = self.DATABASE_URL_ENV
+            if url.startswith("mysql://"):
+                url = url.replace("mysql://", "mysql+pymysql://", 1)
+            return url
         password_encoded = quote_plus(self.DB_PASSWORD)
         return (
             f"mysql+pymysql://{self.DB_USER}:{password_encoded}"
