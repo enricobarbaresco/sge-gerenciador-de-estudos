@@ -16,7 +16,7 @@ O **SGE** é uma aplicação Full Stack desenvolvida para ajudar estudantes a or
 - **Cálculo Automático de Progresso:** As métricas de conclusão de disciplinas e cursos são recalculadas dinamicamente sem necessidade de inserção manual.
 - **Painel de Prazos:** Acompanhamento ordenado de entrega de trabalhos e datas de provas.
 - **Planner Semanal Independente:** Grade de planejamento diário (Segunda a Domingo) para tarefas e compromissos do dia a dia.
-- **Integridade de Dados:** Regras rígidas no banco de dados com exclusão em cascata (`ON DELETE CASCADE`) e validação via triggers.
+- **Integridade e Segurança:** Regras rígidas no banco (`ON DELETE CASCADE` e triggers) + autenticação com **JWT** e hash de senha **bcrypt**, garantindo isolamento completo dos dados por usuário.
 
 ---
 
@@ -84,7 +84,8 @@ $$
 │   └── package.json
 ├── database/             # Scripts SQL de DDL, views, triggers e dados de teste
 │   ├── 01_sge_schema.sql
-│   └── 02_sge_seed_e_testes.sql
+│   ├── 02_sge_seed_e_testes.sql
+│   └── 03_sge_auth_migration.sql
 ├── prototipacao_figma/   # Design System, Tokens W3C, Layouts e Protótipo Interativo
 │   ├── design_tokens.json
 │   ├── figma_component_tree.md
@@ -107,7 +108,8 @@ $$
 ### 1. Banco de Dados
 1. Abra o seu cliente MySQL (ex: HeidiSQL ou MySQL Workbench).
 2. Execute o script em `database/01_sge_schema.sql` para criar a base `sge_db` e suas tabelas/views.
-3. *(Opcional)* Execute `database/02_sge_seed_e_testes.sql` para popular a base com dados de teste.
+3. *(Se já havia criado o banco antes da autenticação)* Execute `database/03_sge_auth_migration.sql`.
+4. *(Opcional)* Execute `database/02_sge_seed_e_testes.sql` para popular a base com dados de teste.
 
 ### 2. Backend (FastAPI)
 ```bash
@@ -151,7 +153,7 @@ Acesse a aplicação no navegador em: `http://localhost:3000`
 - [x] Construção dos endpoints REST em FastAPI (Fase 2)
 - [x] Interface visual com Next.js e Tailwind CSS (Fase 3)
 - [ ] Testes de integração e validação de regras de negócio (Fase 4)
-- [ ] Autenticação de usuários e login (Roadmap pós-MVP)
+- [x] Autenticação de usuários e login (JWT + bcrypt + isolamento por usuário)
 
 ---
 
