@@ -67,9 +67,12 @@ CREATE TABLE IF NOT EXISTS `perfis` (
   `id` int NOT NULL AUTO_INCREMENT,
   `nome` varchar(150) NOT NULL,
   `data_nascimento` date DEFAULT NULL,
-  `email` varchar(150) DEFAULT NULL,
+  `email` varchar(150) NOT NULL,
+  `senha_hash` varchar(255) NOT NULL,
   PRIMARY KEY (`id`),
-  CONSTRAINT `chk_perfis_nome` CHECK ((char_length(trim(`nome`)) > 0))
+  UNIQUE KEY `uq_perfis_email` (`email`),
+  CONSTRAINT `chk_perfis_nome` CHECK ((char_length(trim(`nome`)) > 0)),
+  CONSTRAINT `chk_perfis_email` CHECK ((char_length(trim(`email`)) > 0))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- Copiando estrutura para tabela sge_db.prova_tema
